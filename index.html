@@ -31,15 +31,17 @@ p{margin:8px 0}.muted{color:var(--muted)}ul{padding-left:22px}li{margin:6px 0}
 input[type=search]{flex:1 1 260px;font:inherit;padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:7px 14px;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:18px}
-.ecard{text-align:center;background:linear-gradient(165deg,#3b1d7a,#1d3a6e 55%,#0f5a5e);border:1px solid #7a55c7;border-radius:26px;padding:14px 14px 18px;color:var(--text);box-shadow:0 10px 30px #0008;transition:transform .15s,border-color .15s;position:relative}
-.ecard:hover{transform:translateY(-4px);border-color:var(--accent)}
-.badge{position:absolute;top:10px;min-width:34px;height:34px;line-height:34px;border-radius:50%;background:#f6e7ff;color:#5b2a86;font-weight:700;padding:0 6px;box-shadow:0 0 12px #d9b8ff}
-.badge.num{left:12px}.badge.dest{right:12px}.badge.dest.snake{background:#ffd9cf;color:#8a2b12}.badge.dest.arrow{background:#ffe9bd;color:#7a4a02}
-.art{border:1px solid #b79aff;border-radius:16px;overflow:hidden;margin:22px 4px 12px;background:#12082e}
-.art img{display:block;width:100%;height:auto}
-.ename{font-size:19px;font-style:italic;margin:6px 0 2px}.eiast{color:var(--teal);font-style:italic;font-size:15px}
-.ecore{color:#e6dcff;font-size:14.5px;margin-top:8px}
-.detail-art{max-width:520px;margin:0 auto}
+.ecard{text-align:center;background:linear-gradient(170deg,#10142e,#05060f 70%);border:2px solid #c9a24d;border-radius:16px;padding:8px;color:var(--text);box-shadow:inset 0 0 0 2px #05060f,inset 0 0 0 3.5px #8a6d2f,0 10px 30px #0009;transition:transform .15s,border-color .15s;position:relative;width:100%}
+.ecard:hover{transform:translateY(-4px);border-color:#f0cd7e}
+.badge{position:absolute;top:12px;z-index:2;min-width:36px;height:36px;line-height:34px;border-radius:50%;background:#0b0e22;color:#f0cd7e;border:1.5px solid #c9a24d;font-weight:700;padding:0 6px}
+.badge.num{left:12px}.badge.dest{right:12px}.badge.dest.snake{color:#ffb59d;border-color:#ff7a59}.badge.dest.arrow{color:#ffe9bd}
+.art{border:1px solid #8a6d2f;border-radius:10px;overflow:hidden;background:#12082e}
+.art img{display:block;width:100%;aspect-ratio:3/3.4;object-fit:cover}
+.dev{font-size:25px;color:#f0cd7e;margin:10px 0 0;line-height:1.25;min-height:32px}
+.ename{font-size:16px;font-style:italic;color:#e9e2ff;margin:2px 0 0}
+.erus{font-size:14.5px;color:#cfc4ee;margin:2px 0 8px}
+.detail-art{max-width:430px;margin:0 auto}
+{max-width:520px;margin:0 auto}
 .detail-num{font-size:56px;color:var(--accent);line-height:1;text-align:center}.detail-name{font-size:clamp(30px,5vw,44px);margin:6px 0;text-align:center}
 .topics{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .interp{background:#00000030;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:8px}
@@ -169,6 +171,13 @@ function renderBoard(){
   const item=(from,to,type)=>`<button onclick="openCard(${from})">${type==="arrow"?"➤ Стрела":"∿ Змея"} <b>${from} → ${to}</b><br><span class="muted">${esc(byId(+from).ru)} → ${esc(byId(to).ru)}</span></button>`;
   $("trans").innerHTML=Object.entries(ARROWS).map(([f,t])=>item(f,t,"arrow")).join("")+Object.entries(SNAKES).map(([f,t])=>item(f,t,"snake")).join("");
 }
+function cardHTML(c){ const t=transOf(c.id); return `<button class="ecard" onclick="openCard(${c.id})">
+    <span class="badge num">${String(c.id).padStart(2,"0")}</span>${t?`<span class="badge dest ${t.type}" title="${t.type==="arrow"?"Стрела":"Змея"} на ${t.to}">${t.to}</span>`:""}
+    <div class="art">${art(c,false)}</div>
+    <div class="dev">${esc(c.sanskrit||"—")}</div>
+    <div class="ename">${esc(c.iast)}</div>
+    <div class="erus">${esc(c.ru)}</div>
+  </button>`; }
 function renderLevels(){
   $("levels").innerHTML=[0,1,2,3,4,5,6,7,8].map(l=>`<button class="chip ${level===l?"active":""}" onclick="level=${l};renderLevels();renderGrid()">${l===0?"Все уровни":"Уровень "+l}</button>`).join("");
 }
@@ -176,22 +185,19 @@ function renderGrid(){
   const q=$("q").value.trim().toLowerCase();
   const list=CELLS.filter(c=>(!level||c.level===level)&&(!q||String(c.id)===q||c.ru.toLowerCase().includes(q)||c.iast.toLowerCase().includes(q)||(c.sanskrit||"").includes(q)||c.coreMeaning.toLowerCase().includes(q)));
   $("count").textContent="Показано карточек: "+list.length+" из 72";
-  $("grid").innerHTML=list.map(c=>{const t=transOf(c.id);return `<button class="ecard" onclick="openCard(${c.id})">
-    <span class="badge num">${c.id}</span>${t?`<span class="badge dest ${t.type}" title="${t.type==="arrow"?"Стрела":"Змея"} на ${t.to}">${t.to}</span>`:""}
-    <div class="art">${art(c,false)}</div>
-    <div class="ename">✦ ${esc(c.ru)} ✦</div><div class="eiast">${esc(c.iast)} · уровень ${c.level}</div>
-    <div class="ecore">${esc(c.coreMeaning)}</div>
-    ${t?`<div class="ecore">${t.type==="arrow"?"➤ стрела":"∿ змея"} на клетку ${t.to}</div>`:""}
-  </button>`;}).join("")||'<p class="muted">Ничего не нашлось. Попробуй другой запрос.</p>';
+  $("grid").innerHTML=list.map(c=>cardHTML(c)).join("")||'<p class="muted">Ничего не нашлось. Попробуй другой запрос.</p>';
 }
 function openCard(id){
   current=byId(id); if(!current)return;
   const c=current, t=transOf(c.id);
   $("detail").innerHTML=`
-    <div class="detail-art"><div class="art">${art(c,true)}</div></div>
-    <div class="detail-num">${c.id}${t?` <span style="font-size:30px;color:${t.type==="arrow"?"var(--accent)":"var(--snake)"}">${t.type==="arrow"?"➤":"∿"} ${t.to}</span>`:""}</div>
-    <div class="detail-name">${esc(c.ru)}</div>
-    <p style="text-align:center" class="eiast">${esc(c.iast)}${c.sanskrit?" · "+esc(c.sanskrit):""} · уровень ${c.level}</p>
+    <div class="detail-art"><div class="ecard" style="cursor:default">
+    <span class="badge num">${String(c.id).padStart(2,"0")}</span>${t?`<span class="badge dest ${t.type}">${t.to}</span>`:""}
+    <div class="art">${art(c,true)}</div>
+    <div class="dev">${esc(c.sanskrit||"—")}</div>
+    <div class="ename">${esc(c.iast)}</div>
+    <div class="erus">${esc(c.ru)} · уровень ${c.level}</div>
+  </div></div>
     ${t?`<div class="note"><p>Попал на эту клетку — ${t.type==="arrow"?"стрела поднимает":"змея опускает"} на клетку <a href="#card-${t.to}" onclick="openCard(${t.to});return false"><b>${t.to} · ${esc(byId(t.to).ru)}</b></a>. Дальше читается карточка клетки назначения.</p></div>`:""}
     <h3>Основное значение</h3><p>${esc(c.coreMeaning)}</p>
     <h3>Вопрос для размышления</h3><p>${esc(c.reflectionQuestion)}</p>
